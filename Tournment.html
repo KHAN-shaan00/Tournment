@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🏆 KPL 2026 · Champions & Awards</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400;700&display=swap" rel="stylesheet">
+    
+    <!-- CDN Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Satoshi', sans-serif;
+            background: #0c0a09;
+            color: #f5f5f5;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Aurora Background */
+        #aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .aurora-gradient {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: breathe 8s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        
+        .aurora-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, hsla(45, 90%, 55%, 0.35) 0%, transparent 70%);
+            top: -100px;
+            left: -80px;
+            animation: float1 20s ease-in-out infinite;
+        }
+        
+        .aurora-2 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, hsla(333, 70%, 55%, 0.25) 0%, transparent 70%);
+            top: 40%;
+            right: -80px;
+            animation: float2 25s ease-in-out infinite;
+        }
+        
+        .aurora-3 {
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, hsla(210, 89%, 60%, 0.25) 0%, transparent 70%);
+            bottom: -60px;
+            left: 20%;
+            animation: float3 22s ease-in-out infinite;
+        }
+        
+        .aurora-4 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, hsla(282, 82%, 54%, 0.25) 0%, transparent 70%);
+            top: 60%;
+            left: -40px;
+            animation: float4 18s ease-in-out infinite;
+        }
+        
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, 30px) scale(1.1); }
+        }
+        
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-50px, -40px) scale(1.15); }
+        }
+        
+        @keyframes float3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 50px) scale(1.2); }
+        }
+        
+        @keyframes float4 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, -30px) scale(1.1); }
+        }
+        
+        @keyframes breathe {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        /* Three.js Canvas */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            touch-action: none;
+        }
+        
+        /* Progress Bar */
+        #progress-bar {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            z-index: 1000;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        @media (min-width: 768px) {
+            #progress-bar {
+                width: 200px;
+                height: 6px;
+            }
+        }
+        
+        #progress-fill {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+            border-radius: 10px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Main Content Container */
+        #content-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        @media (min-width: 768px) {
+            #content-container {
+                padding: 2rem;
+            }
+        }
+        
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(23, 23, 23, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            padding: 1.75rem 1.25rem;
+            max-width: 680px;
+            width: 100%;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            margin: 0 auto;
+            touch-action: manipulation;
+        }
+        
+        @media (min-width: 480px) {
+            .glass-card {
+                padding: 2.5rem 2rem;
+                border-radius: 24px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .glass-card {
+                padding: 3rem;
+                border-radius: 24px;
+            }
+        }
+        
+        .glass-card.active {
+            animation: slideUpFade 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes slideUpFade {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        /* Typography */
+        .gradient-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fbbf24, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.25rem;
+            line-height: 1.2;
+        }
+        
+        @media (min-width: 480px) {
+            .gradient-heading {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .gradient-heading {
+                font-size: 3rem;
+            }
+        }
+        
+        .body-text {
+            font-size: 0.95rem;
+            color: #d1d5db;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (min-width: 480px) {
+            .body-text {
+                font-size: 1.05rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .body-text {
+                font-size: 1.125rem;
+                line-height: 1.8;
+            }
+        }
+        
+        .emoji-large {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @media (min-width: 480px) {
+            .emoji-large {
+                font-size: 4.5rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .emoji-large {
+                font-size: 5rem;
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Button */
+        .gradient-button {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 0.85rem 2rem;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.35);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            touch-action: manipulation;
+            width: 100%;
+            max-width: 280px;
+        }
+        
+        @media (min-width: 480px) {
+            .gradient-button {
+                font-size: 1.05rem;
+                padding: 1rem 2.5rem;
+                width: auto;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .gradient-button {
+                font-size: 1.125rem;
+                padding: 1rem 2.5rem;
+            }
+        }
+        
+        .gradient-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .gradient-button:active {
+            transform: scale(0.96);
+        }
+        
+        .gradient-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Captain Cards */
+        .captain-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        @media (max-width: 400px) {
+            .captain-grid {
+                gap: 0.75rem;
+            }
+        }
+        
+        .captain-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1rem 0.75rem;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .captain-card:active {
+            transform: scale(0.97);
+        }
+        
+        .captain-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 0.5rem;
+            overflow: hidden;
+            border: 3px solid #f59e0b;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @media (min-width: 480px) {
+            .captain-photo {
+                width: 100px;
+                height: 100px;
+            }
+        }
+        
+        .captain-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .captain-photo .placeholder-icon {
+            font-size: 2.5rem;
+            color: #f59e0b;
+        }
+        
+        @media (min-width: 480px) {
+            .captain-photo .placeholder-icon {
+                font-size: 3rem;
+            }
+        }
+        
+        .captain-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fce7f3;
+            margin-bottom: 0.15rem;
+        }
+        
+        @media (min-width: 480px) {
+            .captain-name {
+                font-size: 1rem;
+            }
+        }
+        
+        .captain-team {
+            font-size: 0.75rem;
+            color: #d1d5db;
+            font-weight: 400;
+        }
+        
+        @media (min-width: 480px) {
+            .captain-team {
+                font-size: 0.85rem;
+            }
+        }
+        
+        .captain-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        @media (min-width: 480px) {
+            .captain-badge {
+                font-size: 0.7rem;
+                padding: 0.25rem 0.75rem;
+            }
+        }
+        
+        /* Trophy Simple */
+        .trophy-simple {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 1rem 0 1.5rem;
+            font-size: 2.5rem;
+        }
+        
+        @media (min-width: 480px) {
+            .trophy-simple {
+                font-size: 3.5rem;
+                gap: 1.5rem;
+            }
+        }
+        
+        .trophy-simple .trophy-icon {
+            color: #fbbf24;
+            filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.4));
+            animation: floatTrophy 3s ease-in-out infinite;
+        }
+        
+        @keyframes floatTrophy {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-8px) rotate(3deg) scale(1.05); }
+        }
+        
+        .trophy-simple .vs-text {
+            color: #6b7280;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        @media (min-width: 480px) {
+            .trophy-simple .vs-text {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Awards Grid - NEW */
+        .awards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin: 1.25rem 0;
+        }
+        
+        @media (max-width: 400px) {
+            .awards-grid {
+                gap: 0.5rem;
+            }
+        }
+        
+        @media (min-width: 600px) {
+            .awards-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        .award-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .award-card:active {
+            transform: scale(0.96);
+        }
+        
+        .award-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.2rem;
+            display: block;
+        }
+        
+        @media (min-width: 480px) {
+            .award-icon {
+                font-size: 2.2rem;
+            }
+        }
+        
+        .award-title {
+            font-size: 0.65rem;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        @media (min-width: 480px) {
+            .award-title {
+                font-size: 0.75rem;
+            }
+        }
+        
+        .award-winner {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fce7f3;
+            margin: 0.15rem 0;
+        }
+        
+        @media (min-width: 480px) {
+            .award-winner {
+                font-size: 1rem;
+            }
+        }
+        
+        .award-stat {
+            font-size: 0.7rem;
+            color: #fbbf24;
+            font-weight: 600;
+        }
+        
+        @media (min-width: 480px) {
+            .award-stat {
+                font-size: 0.8rem;
+            }
+        }
+        
+        .award-card.highlight {
+            border-color: rgba(245, 158, 11, 0.3);
+            background: rgba(245, 158, 11, 0.08);
+        }
+        
+        /* Bento Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+        
+        @media (min-width: 480px) {
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                margin: 2rem 0;
+            }
+        }
+        
+        .bento-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 1rem;
+            text-align: left;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        @media (min-width: 480px) {
+            .bento-card {
+                padding: 1.25rem;
+                border-radius: 16px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .bento-card {
+                padding: 1.5rem;
+            }
+        }
+        
+        .bento-card.large {
+            grid-column: span 1;
+        }
+        
+        @media (min-width: 480px) {
+            .bento-card.large {
+                grid-column: span 2;
+            }
+        }
+        
+        .bento-card h3 {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fce7f3;
+            margin-bottom: 0.35rem;
+        }
+        
+        @media (min-width: 480px) {
+            .bento-card h3 {
+                font-size: 1.1rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .bento-card h3 {
+                font-size: 1.25rem;
+            }
+        }
+        
+        .bento-card p {
+            font-size: 0.85rem;
+            color: #d1d5db;
+            line-height: 1.5;
+        }
+        
+        @media (min-width: 480px) {
+            .bento-card p {
+                font-size: 0.95rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .bento-card p {
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+        }
+        
+        /* Final Message */
+        #final-message {
+            margin-top: 1.5rem;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @media (min-width: 480px) {
+            #final-message {
+                margin-top: 2rem;
+            }
+        }
+        
+        #final-message.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        #final-message h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #fbbf24, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @media (min-width: 480px) {
+            #final-message h2 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            #final-message h2 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.4)); }
+            50% { filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.7)); }
+        }
+        
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* KPL Badge */
+        .kpl-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 2px solid #f59e0b;
+            border-radius: 50px;
+            padding: 0.4rem 1.2rem;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #fbbf24;
+            letter-spacing: 2px;
+            margin-bottom: 0.75rem;
+        }
+        
+        @media (min-width: 480px) {
+            .kpl-badge {
+                font-size: 1rem;
+                padding: 0.5rem 1.5rem;
+            }
+        }
+        
+        /* Award Section Title */
+        .award-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fce7f3;
+            margin: 1rem 0 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        @media (min-width: 480px) {
+            .award-section-title {
+                font-size: 1.3rem;
+            }
+        }
+        
+        .award-section-title::before,
+        .award-section-title::after {
+            content: '';
+            flex: 1;
+            max-width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #f59e0b);
+        }
+        
+        .award-section-title::after {
+            background: linear-gradient(90deg, #f59e0b, transparent);
+        }
+    </style>
+</head>
+<body>
+    <!-- Aurora Background -->
+    <div id="aurora-bg">
+        <div class="aurora-gradient aurora-1"></div>
+        <div class="aurora-gradient aurora-2"></div>
+        <div class="aurora-gradient aurora-3"></div>
+        <div class="aurora-gradient aurora-4"></div>
+    </div>
+    
+    <!-- Three.js Canvas -->
+    <canvas id="three-canvas"></canvas>
+    
+    <!-- Progress Bar -->
+    <div id="progress-bar">
+        <div id="progress-fill"></div>
+    </div>
+    
+    <!-- Main Content -->
+    <div id="content-container">
+        <!-- Step 1 -->
+        <div id="step-1" class="glass-card active">
+            <div class="kpl-badge">🏏 KPL 2026</div>
+            <div class="emoji-large">🏆</div>
+            <h1 class="gradient-heading">Tournament Winners</h1>
+            <p class="body-text">Kabristaan Prime League 2026 — A season of incredible cricket, passion, and sportsmanship!</p>
+            <button class="gradient-button" onclick="goToStep(2)">Meet the Champions</button>
+        </div>
+        
+        <!-- Step 2 -->
+        <div id="step-2" class="glass-card hidden">
+            <div class="kpl-badge">🏆 JOINT WINNERS</div>
+            <h1 class="gradient-heading">Salauddeen & Sohail</h1>
+            <p class="body-text">The final match was abandoned due to unforeseen circumstances. Both teams displayed exceptional skill and were declared joint champions!</p>
+            
+            <!-- Captain Cards -->
+            <div class="captain-grid">
+                <div class="captain-card">
+                    <div class="captain-photo">
+                        <img src="./My github profile.jpg" alt="Salauddeen Captain" id="salauddeen-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="placeholder-icon" style="display:none;">👤</div>
+                    </div>
+                    <div class="captain-name">Salauddeen</div>
+                    <div class="captain-team">Salauddeen Team</div>
+                    <div class="captain-badge">🏏 Captain</div>
+                </div>
+                
+                <div class="captain-card">
+                    <div class="captain-photo">
+                        <img src="" alt="Sohail Captain" id="sohail-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="placeholder-icon" style="display:none;">👤</div>
+                    </div>
+                    <div class="captain-name">Sohail</div>
+                    <div class="captain-team">Sohail Team</div>
+                    <div class="captain-badge">🏏 Captain</div>
+                </div>
+            </div>
+            
+            <div class="trophy-simple">
+                <span class="trophy-icon">🏆</span>
+                <span class="vs-text">✦</span>
+                <span class="trophy-icon">🏆</span>
+            </div>
+            
+            <button class="gradient-button" onclick="goToStep(3)">View Awards</button>
+        </div>
+        
+        <!-- Step 3 - Awards -->
+        <div id="step-3" class="glass-card hidden">
+            <div class="kpl-badge">🏅 AWARD WINNERS</div>
+            <h1 class="gradient-heading">KPL 2026 Stats</h1>
+            
+            <div class="award-section-title">🏏 Batting Awards</div>
+            <div class="awards-grid">
+                <div class="award-card highlight">
+                    <span class="award-icon">🧡</span>
+                    <div class="award-title">Orange Cap</div>
+                    <div class="award-winner">Kashif</div>
+                    <div class="award-stat">179 Runs</div>
+                </div>
+                <div class="award-card highlight">
+                    <span class="award-icon">🚀</span>
+                    <div class="award-title">Most Sixes</div>
+                    <div class="award-winner">Kashif</div>
+                    <div class="award-stat">17 Sixes</div>
+                </div>
+                <div class="award-card highlight">
+                    <span class="award-icon">⚡</span>
+                    <div class="award-title">Best Strike Rate</div>
+                    <div class="award-winner">Samad</div>
+                    <div class="award-stat">250.0</div>
+                </div>
+            </div>
+            
+            <div class="award-section-title">🎯 Bowling & Fielding</div>
+            <div class="awards-grid">
+                <div class="award-card highlight">
+                    <span class="award-icon">💜</span>
+                    <div class="award-title">Purple Cap</div>
+                    <div class="award-winner">Shoaib Rayeen</div>
+                    <div class="award-stat">13 Wickets</div>
+                </div>
+                <div class="award-card highlight">
+                    <span class="award-icon">🔄</span>
+                    <div class="award-title">Most Dots</div>
+                    <div class="award-winner">Sajid</div>
+                    <div class="award-stat">26 Dots</div>
+                </div>
+                <div class="award-card highlight">
+                    <span class="award-icon">🧤</span>
+                    <div class="award-title">Most Catches</div>
+                    <div class="award-winner">Zeeshaan & Hasan</div>
+                    <div class="award-stat">5, 5</div>
+                </div>
+            </div>
+            
+            <p class="body-text" style="margin-top: 0.5rem; font-size: 0.85rem; color: #9ca3af;">
+                Outstanding performances across the tournament!
+            </p>
+            
+            <button class="gradient-button" onclick="goToStep(4)">The Journey</button>
+        </div>
+        
+        <!-- Step 4 -->
+        <div id="step-4" class="glass-card hidden">
+            <h1 class="gradient-heading">The Winning Spirit</h1>
+            <div class="bento-grid">
+                <div class="bento-card large">
+                    <h3>🏏 Salauddeen Team</h3>
+                    <p>Dominant batting lineup and sharp fielding. Unbeaten throughout the tournament.</p>
+                </div>
+                <div class="bento-card large">
+                    <h3>🏏 Sohail Team</h3>
+                    <p>Brilliant bowling attack and strategic captaincy. Never gave up in any match.</p>
+                </div>
+                <div class="bento-card large">
+                    <h3>🤝 Joint Champions</h3>
+                    <p>Both teams displayed remarkable sportsmanship. The trophy is shared, but the glory is doubled!</p>
+                </div>
+            </div>
+            <button class="gradient-button" onclick="goToStep(5)">Trophy Moment</button>
+        </div>
+        
+        <!-- Step 5 -->
+        <div id="step-5" class="glass-card hidden">
+            <div class="kpl-badge">🏆 CHAMPIONS</div>
+            <h1 class="gradient-heading">Trophy Lift</h1>
+            
+            <div class="trophy-simple" style="font-size: 4rem; margin: 1rem 0;">
+                <span class="trophy-icon">🏆</span>
+                <span style="color: #fbbf24; font-size: 2rem;">🤝</span>
+                <span class="trophy-icon">🏆</span>
+            </div>
+            
+            <p class="body-text">
+                Both captains lifted the trophy together in a historic moment of unity and celebration. KPL 2026 will be remembered for this incredible display of sportsmanship.
+            </p>
+            
+            <button class="gradient-button" onclick="goToStep(6)">Celebrate Now!</button>
+        </div>
+        
+        <!-- Step 6 - Final Celebration -->
+        <div id="step-6" class="glass-card hidden">
+            <div class="emoji-large">🎊</div>
+            <h1 class="gradient-heading">Champions Forever!</h1>
+            <p class="body-text">To Salauddeen Team and Sohail Team — you've made KPL 2026 unforgettable. Your skill, passion, and sportsmanship have inspired everyone.</p>
+            
+            <div style="margin: 0.75rem 0; font-size: 0.85rem; color: #9ca3af;">
+                🧡 Kashif · 💜 Shoaib Rayeen · ⚡ Samad · 🧤 Zeeshaan & Hasan · 🔄 Sajid
+            </div>
+            
+            <button id="celebrate-btn" class="gradient-button" onclick="celebrate()">🎉 Celebrate!</button>
+            <div id="final-message">
+                <h2>🏆 KPL 2026 Champions 🏆</h2>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Three.js Scene Setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ 
+            canvas: document.getElementById('three-canvas'),
+            alpha: true,
+            antialias: false
+        });
+        
+        const isMobile = window.innerWidth < 768;
+        const shapeCount = isMobile ? 12 : 20;
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        camera.position.z = 30;
+        
+        // Create floating shapes
+        const shapes = [];
+        const heartShape = new THREE.Shape();
+        heartShape.moveTo(0, 0);
+        heartShape.bezierCurveTo(0, -0.3, -0.6, -0.3, -0.6, 0);
+        heartShape.bezierCurveTo(-0.6, 0.3, 0, 0.6, 0, 1);
+        heartShape.bezierCurveTo(0, 0.6, 0.6, 0.3, 0.6, 0);
+        heartShape.bezierCurveTo(0.6, -0.3, 0, -0.3, 0, 0);
+        
+        const extrudeSettings = { depth: 0.3, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.1 };
+        
+        for (let i = 0; i < shapeCount; i++) {
+            let geometry;
+            const shapeType = Math.random();
+            if (shapeType > 0.6) {
+                geometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+            } else if (shapeType > 0.3) {
+                const points = [];
+                for (let j = 0; j < 10; j++) {
+                    const angle = (j / 10) * Math.PI * 2;
+                    const radius = j % 2 === 0 ? 0.8 : 0.4;
+                    points.push(new THREE.Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius));
+                }
+                const starShape = new THREE.Shape(points);
+                geometry = new THREE.ExtrudeGeometry(starShape, { depth: 0.2, bevelEnabled: false });
+            } else {
+                const circleShape = new THREE.Shape();
+                circleShape.absarc(0, 0, 0.6, 0, Math.PI * 2);
+                geometry = new THREE.ExtrudeGeometry(circleShape, { depth: 0.2, bevelEnabled: false });
+            }
+            
+            const colors = [0xfbbf24, 0xef4444, 0xec4899, 0xf59e0b, 0xf472b6];
+            const material = new THREE.MeshPhongMaterial({ 
+                color: colors[Math.floor(Math.random() * colors.length)],
+                shininess: 80,
+                emissive: colors[Math.floor(Math.random() * colors.length)],
+                emissiveIntensity: 0.15
+            });
+            
+            const mesh = new THREE.Mesh(geometry, material);
+            const range = isMobile ? 30 : 50;
+            mesh.position.x = (Math.random() - 0.5) * range;
+            mesh.position.y = (Math.random() - 0.5) * (isMobile ? 20 : 35);
+            mesh.position.z = (Math.random() - 0.5) * 15;
+            
+            const scale = Math.random() * 0.6 + 0.3;
+            mesh.scale.set(scale, scale, scale);
+            
+            mesh.userData = {
+                initialX: mesh.position.x,
+                initialY: mesh.position.y,
+                speedX: (Math.random() * 0.015 + 0.005) * (isMobile ? 0.6 : 1),
+                speedY: (Math.random() * 0.015 + 0.005) * (isMobile ? 0.6 : 1),
+                rotationSpeed: (Math.random() * 0.015 + 0.005) * (isMobile ? 0.6 : 1),
+                offset: Math.random() * Math.PI * 2
+            };
+            
+            scene.add(mesh);
+            shapes.push(mesh);
+        }
+        
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(0xffffff, 0.8);
+        pointLight.position.set(10, 10, 10);
+        scene.add(pointLight);
+        
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+            shapes.forEach((shape) => {
+                const speed = isMobile ? 0.5 : 1;
+                shape.position.x = shape.userData.initialX + Math.sin(time * speed + shape.userData.offset) * (isMobile ? 1.2 : 2.5);
+                shape.position.y = shape.userData.initialY + Math.cos(time * 0.7 * speed + shape.userData.offset) * (isMobile ? 0.8 : 1.8);
+                shape.rotation.x += shape.userData.rotationSpeed * 0.8;
+                shape.rotation.y += shape.userData.rotationSpeed * 0.4;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                const width = window.innerWidth;
+                const height = window.innerHeight;
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            }, 200);
+        });
+        
+        // Step navigation
+        let currentStep = 1;
+        const totalSteps = 6;
+        
+        function goToStep(stepNumber) {
+            const currentCard = document.getElementById(`step-${currentStep}`);
+            const nextCard = document.getElementById(`step-${stepNumber}`);
+            
+            if (!currentCard || !nextCard) return;
+            
+            gsap.to(currentCard, {
+                opacity: 0,
+                scale: 0.9,
+                y: -15,
+                duration: 0.35,
+                ease: "power2.in",
+                onComplete: () => {
+                    currentCard.classList.add('hidden');
+                    currentCard.classList.remove('active');
+                    
+                    nextCard.classList.remove('hidden');
+                    nextCard.style.opacity = 0;
+                    nextCard.style.transform = 'translateY(20px) scale(0.95)';
+                    
+                    setTimeout(() => {
+                        nextCard.classList.add('active');
+                    }, 50);
+                }
+            });
+            
+            currentStep = stepNumber;
+            const progress = (stepNumber / totalSteps) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+        }
+        
+        // Celebrate function
+        function celebrate() {
+            const btn = document.getElementById('celebrate-btn');
+            const finalMsg = document.getElementById('final-message');
+            
+            btn.disabled = true;
+            gsap.to(btn, {
+                opacity: 0,
+                scale: 0.8,
+                duration: 0.4
+            });
+            
+            setTimeout(() => {
+                finalMsg.classList.add('show');
+            }, 500);
+            
+            setTimeout(() => {
+                const duration = 4 * 1000;
+                const animationEnd = Date.now() + duration;
+                
+                function randomInRange(min, max) {
+                    return Math.random() * (max - min) + min;
+                }
+                
+                const interval = setInterval(() => {
+                    if (Date.now() > animationEnd) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    
+                    const count = window.innerWidth < 480 ? 2 : 3;
+                    const colors = ['#fbbf24', '#ef4444', '#ec4899', '#f59e0b', '#f472b6'];
+                    
+                    confetti({
+                        particleCount: count,
+                        angle: 60,
+                        spread: 50,
+                        origin: { x: 0, y: 1 },
+                        colors: colors,
+                        startVelocity: 30,
+                        gravity: 0.8
+                    });
+                    
+                    confetti({
+                        particleCount: count,
+                        angle: 120,
+                        spread: 50,
+                        origin: { x: 1, y: 1 },
+                        colors: colors,
+                        startVelocity: 30,
+                        gravity: 0.8
+                    });
+                }, 60);
+                
+                setTimeout(() => {
+                    const showerDuration = 2.5 * 1000;
+                    const showerEnd = Date.now() + showerDuration;
+                    
+                    const showerInterval = setInterval(() => {
+                        if (Date.now() > showerEnd) {
+                            clearInterval(showerInterval);
+                            return;
+                        }
+                        
+                        const count = window.innerWidth < 480 ? 1 : 2;
+                        confetti({
+                            particleCount: count,
+                            angle: 90,
+                            spread: 40,
+                            origin: { x: randomInRange(0.1, 0.9), y: 0 },
+                            colors: ['#fbbf24', '#ef4444', '#ec4899', '#f59e0b'],
+                            gravity: 0.6,
+                            scalar: 1.0,
+                            startVelocity: 25
+                        });
+                    }, 120);
+                }, 800);
+            }, 600);
+            
+            setTimeout(() => {
+                shapes.forEach((shape) => {
+                    const range = window.innerWidth < 480 ? 20 : 35;
+                    gsap.to(shape.position, {
+                        x: shape.position.x + (Math.random() - 0.5) * range,
+                        y: shape.position.y + 15 + Math.random() * 15,
+                        z: shape.position.z + (Math.random() - 0.5) * 15,
+                        duration: 1.8 + Math.random(),
+                        ease: "power2.out"
+                    });
+                    
+                    gsap.to(shape.rotation, {
+                        x: shape.rotation.x + Math.PI * 3,
+                        y: shape.rotation.y + Math.PI * 3,
+                        duration: 1.8 + Math.random(),
+                        ease: "power2.out"
+                    });
+                    
+                    gsap.to(shape.material, {
+                        opacity: 0,
+                        duration: 1.8,
+                        delay: 0.3
+                    });
+                });
+            }, 800);
+        }
+        
+        // Captain photo update helper
+        // To add captain photos, update the src attribute:
+        // document.getElementById('salauddeen-img').src = 'path/to/salauddeen-captain.jpg';
+        // document.getElementById('sohail-img').src = 'path/to/sohail-captain.jpg';
+        
+        document.addEventListener('touchstart', function() {}, { passive: true });
+    </script>
+</body>
+</html>
